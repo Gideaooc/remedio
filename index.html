@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meus Remédios" />
+  <title>Meus Remédios</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 52px; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 26px; font-weight: 800; }
+    header p { margin: 6px 0 0; font-size: 17px; opacity: 0.95; }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+
+    .top-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-add {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 21px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    }
+    .btn-add:active { transform: scale(0.99); background: var(--primary-dark); }
+
+    .btn-manage-meds {
+      width: 100%;
+      background: #fff;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-manage-meds:active { background: #f3f4f6; }
+
+    /* 3 abas principais, diretas e sem excesso */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: #e5e7eb;
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 14px 8px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: #fff;
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .date-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    input[type="date"], input[type="time"], input[type="text"], select {
+      font-size: 19px;
+      padding: 11px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    .date-picker-wrap input[type="date"] { flex: 1; min-width: 160px; }
+
+    .btn-today {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 2px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .export-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn-sec {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-sec:hover { background: #e5e7eb; }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .med-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .med-card.next-up {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.14);
+    }
+
+    .now-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .med-card-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .med-photo-btn {
+      border: 2px solid var(--primary);
+      background: #eff6ff;
+      border-radius: 14px;
+      padding: 0;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .med-photo-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .med-photo-btn .zoom-tag {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(17, 24, 39, 0.78);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 0;
+      text-align: center;
+    }
+    .no-photo-icon { font-size: 34px; line-height: 1; }
+    .no-photo-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .med-info { flex: 1; min-width: 0; }
+
+    .med-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .time-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 2px solid #bfdbfe;
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .date-tag {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f3f4f6;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .freq-badge {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1.5px solid #fcd34d;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .med-name {
+      font-weight: 800;
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .med-dose {
+      font-size: 18px;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+    }
+
+    .med-card-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .action-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-ok, .btn-no {
+      border: none;
+      border-radius: 12px;
+      padding: 15px 12px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-ok { background: var(--green); color: #fff; }
+    .btn-no { background: var(--red); color: #fff; }
+
+    .status-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .status-taken { background: var(--green-bg); color: var(--green); border: 2px solid #86efac; }
+    .status-missed { background: var(--red-bg); color: var(--red); border: 2px solid #fca5a5; }
+    .reason-text {
+      display: block;
+      width: 100%;
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: #7f1d1d;
+    }
+
+    .secondary-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn-link-action {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-link-action.danger {
+      color: var(--red);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .btn-small-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 18px;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 24px; }
+    .modal-desc { font-size: 17px; color: var(--muted); margin: 0 0 16px; line-height: 1.4; }
+
+    .med-catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .catalog-item {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .catalog-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .catalog-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .catalog-title {
+      font-size: 19px;
+      font-weight: 800;
+      display: block;
+      color: var(--text);
+    }
+    .catalog-count {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .btn-delete-all-med {
+      width: 100%;
+      background: #fff5f5;
+      color: var(--red);
+      border: 2px solid #fca5a5;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-delete-all-med:active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; }
+
+    .times-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .time-row input[type="time"] {
+      flex: 1;
+    }
+    .btn-remove-time {
+      background: #fff5f5;
+      color: var(--red);
+      border: 2px solid #fecaca;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-add-time {
+      margin-top: 10px;
+      width: 100%;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .times-hint {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .photo-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .photo-choice-btn {
+      border: 2px solid var(--primary);
+      background: #eff6ff;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .photo-choice-btn span.icon { font-size: 28px; }
+    .photo-choice-btn:active { background: #dbeafe; }
+
+    .preview-wrap { text-align: center; margin-top: 12px; display: none; }
+    #photoPreview {
+      max-width: 170px;
+      max-height: 170px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .edit-scope-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .edit-scope-box.show { display: block; }
+    .edit-scope-box label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .edit-scope-box label:last-child { margin-bottom: 0; }
+    .edit-scope-box input[type="radio"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .zoom-modal { max-width: 640px; text-align: center; }
+    .zoom-img {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .zoom-title { font-size: 24px; font-weight: 800; margin: 0 0 6px; }
+    .zoom-sub { font-size: 19px; color: var(--muted); font-weight: 700; margin: 0 0 16px; }
+
+    .quick-reasons { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    .reason-chip {
+      padding: 14px;
+      font-size: 19px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      text-align: left;
+      cursor: pointer;
+    }
+    .reason-chip.selected { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+
+    .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-footer button { flex: 1; padding: 16px; font-size: 20px; font-weight: 800; border-radius: 12px; border: none; cursor: pointer; }
+    .btn-cancel { background: #e5e7eb; color: var(--text); }
+    .btn-save { background: var(--primary); color: #fff; }
+
+    .empty-state {
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    @media (min-width: 640px) {
+      .top-actions { flex-direction: row; }
+      .btn-add { flex: 2; }
+      .btn-manage-meds { flex: 1; }
+      .date-picker-wrap { width: auto; }
+      .export-group { width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💊 Meus Remédios</h1>
+  <p id="headerSubtitle">Hora, data e cuidado simples</p>
+</header>
+
+<div class="container">
+  <div class="top-actions">
+    <button type="button" class="btn-add" onclick="openFormModal()">
+      ➕ ADICIONAR REMÉDIO
+    </button>
+    <button type="button" class="btn-manage-meds" onclick="openManageMedsModal()">
+      🗂️ Meus Remédios
+    </button>
+  </div>
+
+  <!-- Apenas 3 abas principais -->
+  <div class="main-tabs">
+    <button type="button" class="tab-btn active" id="tab-upcoming" onclick="setMode('upcoming')">⏰ Próximos</button>
+    <button type="button" class="tab-btn" id="tab-taken" onclick="setMode('taken')">✅ Já Tomei</button>
+    <button type="button" class="tab-btn" id="tab-agenda" onclick="setMode('agenda')">📅 Agenda</button>
+  </div>
+
+  <div class="controls">
+    <!-- Data aparece apenas quando a pessoa entra na Agenda -->
+    <div class="date-picker-wrap" id="agendaDateWrap" style="display:none;">
+      <label for="filterDate">Data:</label>
+      <input type="date" id="filterDate" onchange="renderView()" />
+      <button type="button" class="btn-today" onclick="goToToday()">Hoje</button>
+    </div>
+
+    <div class="export-group">
+      <button type="button" class="btn-sec" onclick="exportHTMLTable()">🖼️ Tabela c/ Foto</button>
+      <button type="button" class="btn-sec" onclick="exportXLSX()">📗 Planilha (.xlsx)</button>
+    </div>
+  </div>
+
+  <div class="cards-list" id="medCardsList"></div>
+
+  <div id="emptyMessage" class="empty-state" style="display:none;"></div>
+</div>
+
+<!-- MODAL PARA EXCLUIR TODOS OS REGISTROS DE UM MEDICAMENTO ESPECÍFICO -->
+<div class="modal-backdrop" id="manageMedsModal" onclick="closeManageMedsOnBackdrop(event)">
+  <div class="modal">
+    <h2>🗂️ Medicamentos Cadastrados</h2>
+    <p class="modal-desc">Escolha um medicamento para remover <strong>todos</strong> os dias e horários dele de uma vez.</p>
+    <div class="med-catalog-list" id="medCatalogList"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeManageMedsModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AMPLIAR IMAGEM PARA LEITURA -->
+<div class="modal-backdrop" id="zoomModal" onclick="closeZoomOnBackdrop(event)">
+  <div class="modal zoom-modal">
+    <img id="zoomImage" class="zoom-img" alt="Foto ampliada do remédio" />
+    <div id="zoomNoPhoto" class="empty-state" style="display:none; padding: 24px; margin-bottom: 14px;">
+      Sem foto salva para este remédio.
+    </div>
+    <p class="zoom-title" id="zoomTitle"></p>
+    <p class="zoom-sub" id="zoomSubtitle"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn-link-action" onclick="editFromZoom()">✏️ Editar dados</button>
+      <button type="button" class="btn-save" onclick="closeZoomModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA ÚNICA DE CADASTRO E EDIÇÃO DE REMÉDIO -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <h2 id="formModalTitle">➕ Novo Remédio</h2>
+
+    <div class="form-group">
+      <label>1. Foto da caixa do remédio:</label>
+      <div class="photo-options">
+        <button type="button" class="photo-choice-btn" onclick="document.getElementById('medCameraInput').click()">
+          <span class="icon">📷</span>
+          TIRAR FOTO
+        </button>
+        <button type="button" class="photo-choice-btn" onclick="document.getElementById('medGalleryInput').click()">
+          <span class="icon">🖼️</span>
+          GALERIA / ARQUIVO
+        </button>
+      </div>
+
+      <input type="file" id="medCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageUpload(event)" />
+      <input type="file" id="medGalleryInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="photoPreview" alt="Prévia da caixa" />
+        <button type="button" class="btn-small-link" onclick="clearPhoto()">Remover foto</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="medName">2. Nome do remédio (pode preencher depois):</label>
+      <input type="text" id="medName" placeholder="Ex: Losartana 50mg" />
+    </div>
+
+    <div class="form-group">
+      <label for="medDose">3. Quantidade por horário:</label>
+      <input type="text" id="medDose" placeholder="Ex: 1 comprimido" />
+    </div>
+
+    <div class="form-group">
+      <label for="medDate">4. Data:</label>
+      <input type="date" id="medDate" />
+    </div>
+
+    <div class="form-group">
+      <label>5. Horário(s) no dia:</label>
+      <div class="times-stack" id="timesList"></div>
+      <button type="button" class="btn-add-time" onclick="addTimeRow()">
+        ➕ Adicionar outro horário neste dia
+      </button>
+      <div class="times-hint">Ex.: coloque 4 horários se tomar 4 vezes ao dia.</div>
+    </div>
+
+    <div class="form-group" id="repeatGroup">
+      <label for="medRepeat">6. Repetir por quantos dias?</label>
+      <select id="medRepeat">
+        <option value="1">Apenas neste dia</option>
+        <option value="7">Por 7 dias (1 semana)</option>
+        <option value="15">Por 15 dias</option>
+        <option value="30" selected>Por 30 dias (Uso contínuo)</option>
+      </select>
+    </div>
+
+    <div class="edit-scope-box" id="editScopeBox">
+      <label>
+        <input type="radio" name="editScope" value="single" checked />
+        Alterar apenas este dia
+      </label>
+      <label>
+        <input type="radio" name="editScope" value="series" />
+        Alterar este e os próximos dias deste mesmo cadastro
+      </label>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeFormModal()">Cancelar</button>
+      <button type="button" class="btn-save" onclick="saveMedication()">✅ SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MOTIVO NÃO TOMOU -->
+<div class="modal-backdrop" id="missedModal">
+  <div class="modal">
+    <h2>❌ Por que não tomou?</h2>
+    <p style="font-size: 18px; color: var(--muted); margin-top: -8px;">Toque em uma opção abaixo ou escreva:</p>
+
+    <div class="quick-reasons" id="quickReasons">
+      <button type="button" class="reason-chip" onclick="selectReason(this, 'Esqueci de tomar')">😕 Esqueci de tomar</button>
+      <button type="button" class="reason-chip" onclick="selectReason(this, 'Acabou o remédio')">📦 Acabou o remédio</button>
+      <button type="button" class="reason-chip" onclick="selectReason(this, 'Senti mal-estar / enjoo')">🤢 Senti mal-estar / enjoo</button>
+      <button type="button" class="reason-chip" onclick="selectReason(this, 'Estava fora de casa')">🚶 Estava fora de casa</button>
+    </div>
+
+    <div class="form-group">
+      <label for="customReason">Outro motivo (opcional):</label>
+      <input type="text" id="customReason" placeholder="Escreva aqui se quiser..." />
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeMissedModal()">Voltar</button>
+      <button type="button" class="btn-save" style="background: var(--red);" onclick="confirmMissed()">CONFIRMAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'idoso_remedios_v1';
+  let currentMode = 'upcoming'; // upcoming | taken | agenda
+  let currentImageBase64 = '';
+  let activeMissedId = null;
+  let editingRecordId = null;
+  let zoomRecordId = null;
+
+  function setupManifestOnly() {
+    const svgIcon = encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+        <rect width="192" height="192" rx="36" fill="#1d4ed8"/>
+        <text x="96" y="122" font-size="96" text-anchor="middle">💊</text>
+      </svg>
+    `);
+    const iconUrl = `data:image/svg+xml;charset=utf-8,${svgIcon}`;
+    const manifest = {
+      name: 'Meus Remédios',
+      short_name: 'Meus Remédios',
+      start_url: './',
+      display: 'standalone',
+      background_color: '#f4f6f9',
+      theme_color: '#1d4ed8',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+  }
+
+  window.onload = () => {
+    setupManifestOnly();
+    const today = getLocalISODate(new Date());
+    document.getElementById('filterDate').value = today;
+    document.getElementById('medDate').value = today;
+    renderView();
+  };
+
+  function getLocalISODate(dateObj) {
+    const tzOffset = dateObj.getTimezoneOffset() * 60000;
+    return new Date(dateObj - tzOffset).toISOString().split('T')[0];
+  }
+
+  function formatDateBR(isoStr) {
+    if (!isoStr) return '';
+    const [y, m, d] = isoStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecords(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function goToToday() {
+    document.getElementById('filterDate').value = getLocalISODate(new Date());
+    renderView();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${mode}`).classList.add('active');
+    document.getElementById('agendaDateWrap').style.display = mode === 'agenda' ? 'flex' : 'none';
+    renderView();
+  }
+
+  function openManageMedsModal() {
+    const records = loadRecords();
+    const listEl = document.getElementById('medCatalogList');
+    listEl.innerHTML = '';
+
+    if (records.length === 0) {
+      listEl.innerHTML = '<div class="empty-state" style="padding:24px;">Nenhum medicamento cadastrado ainda.</div>';
+      document.getElementById('manageMedsModal').classList.add('open');
+      return;
+    }
+
+    const grouped = new Map();
+    records.forEach(r => {
+      const key = r.name.trim().toLowerCase();
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          key,
+          name: r.name,
+          dose: r.dose,
+          photo: r.photo || '',
+          count: 0,
+          dates: new Set()
+        });
+      }
+      const entry = grouped.get(key);
+      entry.count += 1;
+      entry.dates.add(r.date);
+      if (!entry.photo && r.photo) entry.photo = r.photo;
+    });
+
+    grouped.forEach(entry => {
+      const box = document.createElement('div');
+      box.className = 'catalog-item';
+
+      const thumbHTML = entry.photo
+        ? `<img src="${entry.photo}" class="catalog-thumb" alt="${escapeHTML(entry.name)}">`
+        : `<div class="catalog-thumb">💊</div>`;
+
+      const daysCount = entry.dates.size;
+      const summaryText = `${entry.count} ${entry.count === 1 ? 'horário registrado' : 'horários registrados'} em ${daysCount} ${daysCount === 1 ? 'dia' : 'dias'}`;
+
+      box.innerHTML = `
+        <div class="catalog-top">
+          ${thumbHTML}
+          <div>
+            <span class="catalog-title">${escapeHTML(entry.name)}</span>
+            <span class="catalog-count">${escapeHTML(entry.dose)} • ${summaryText}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-delete-all-med" onclick="deleteAllRecordsForMed('${entry.key.replace(/'/g, "\\'")}', '${escapeHTML(entry.name).replace(/'/g, "\\'")}', ${entry.count})">
+          🗑️ Excluir todos deste remédio
+        </button>
+      `;
+      listEl.appendChild(box);
+    });
+
+    document.getElementById('manageMedsModal').classList.add('open');
+  }
+
+  function closeManageMedsModal() {
+    document.getElementById('manageMedsModal').classList.remove('open');
+  }
+
+  function closeManageMedsOnBackdrop(e) {
+    if (e.target.id === 'manageMedsModal') closeManageMedsModal();
+  }
+
+  function deleteAllRecordsForMed(medKey, medName, totalCount) {
+    const confirmed = confirm(
+      `Tem certeza que deseja apagar TODOS os ${totalCount} registros de "${medName}" (de todos os dias e horários)?`
+    );
+    if (!confirmed) return;
+
+    const remaining = loadRecords().filter(r => r.name.trim().toLowerCase() !== medKey);
+    saveRecords(remaining);
+    openManageMedsModal();
+    renderView();
+  }
+
+  function renderTimeRows(timesArray) {
+    const list = document.getElementById('timesList');
+    list.innerHTML = '';
+    const values = timesArray && timesArray.length ? timesArray : ['08:00'];
+
+    values.forEach((val, idx) => {
+      const row = document.createElement('div');
+      row.className = 'time-row';
+
+      const input = document.createElement('input');
+      input.type = 'time';
+      input.className = 'med-time-input';
+      input.value = val;
+
+      row.appendChild(input);
+
+      if (values.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-remove-time';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remover horário';
+        delBtn.onclick = () => {
+          const currentVals = Array.from(document.querySelectorAll('.med-time-input')).map(i => i.value);
+          currentVals.splice(idx, 1);
+          renderTimeRows(currentVals);
+        };
+        row.appendChild(delBtn);
+      }
+
+      list.appendChild(row);
+    });
+  }
+
+  function suggestNextTime(prevTime) {
+    const parts = (prevTime || '08:00').split(':').map(Number);
+    const h = ((parts[0] || 8) + 4) % 24;
+    const m = parts[1] || 0;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function addTimeRow() {
+    const inputs = Array.from(document.querySelectorAll('.med-time-input'));
+    const currentVals = inputs.map(i => i.value || '08:00');
+    const lastVal = currentVals[currentVals.length - 1] || '08:00';
+    currentVals.push(suggestNextTime(lastVal));
+    renderTimeRows(currentVals);
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 480;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+        } else {
+          if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        currentImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('photoPreview').src = currentImageBase64;
+        document.getElementById('previewWrap').style.display = 'block';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearPhoto() {
+    currentImageBase64 = '';
+    document.getElementById('medCameraInput').value = '';
+    document.getElementById('medGalleryInput').value = '';
+    document.getElementById('photoPreview').src = '';
+    document.getElementById('previewWrap').style.display = 'none';
+  }
+
+  function openFormModal(editId = null) {
+    const records = loadRecords();
+    const item = editId ? records.find(r => r.id === editId) : null;
+
+    editingRecordId = item ? item.id : null;
+    currentImageBase64 = item ? (item.photo || '') : '';
+
+    document.getElementById('formModalTitle').textContent = item ? '✏️ Editar Remédio' : '➕ Novo Remédio';
+    document.getElementById('medName').value = item
+      ? (item.name === 'Remédio sem nome (foto)' ? '' : item.name)
+      : '';
+    document.getElementById('medDose').value = item
+      ? (item.dose === 'Definir como tomar' ? '' : item.dose)
+      : '';
+    document.getElementById('medDate').value = item
+      ? item.date
+      : (document.getElementById('filterDate').value || getLocalISODate(new Date()));
+
+    if (item) {
+      const sameDayTimes = records
+        .filter(r => r.date === item.date && r.name.trim().toLowerCase() === item.name.trim().toLowerCase())
+        .map(r => r.time)
+        .filter(Boolean);
+      const uniqueTimes = Array.from(new Set(sameDayTimes.length ? sameDayTimes : [item.time || '08:00'])).sort();
+      renderTimeRows(uniqueTimes);
+      document.getElementById('repeatGroup').style.display = 'none';
+
+      const scopeBox = document.getElementById('editScopeBox');
+      if (item.groupId) {
+        scopeBox.classList.add('show');
+        document.querySelector('input[name="editScope"][value="single"]').checked = true;
+      } else {
+        scopeBox.classList.remove('show');
+      }
+    } else {
+      renderTimeRows(['08:00']);
+      document.getElementById('medRepeat').value = '1';
+      document.getElementById('repeatGroup').style.display = 'block';
+      document.getElementById('editScopeBox').classList.remove('show');
+    }
+
+    if (currentImageBase64) {
+      document.getElementById('photoPreview').src = currentImageBase64;
+      document.getElementById('previewWrap').style.display = 'block';
+    } else {
+      document.getElementById('photoPreview').src = '';
+      document.getElementById('previewWrap').style.display = 'none';
+    }
+
+    document.getElementById('formModal').classList.add('open');
+  }
+
+  function closeFormModal() {
+    editingRecordId = null;
+    document.getElementById('formModal').classList.remove('open');
+  }
+
+  function saveMedication() {
+    const rawName = document.getElementById('medName').value.trim();
+    const rawDose = document.getElementById('medDose').value.trim();
+    const dateStr = document.getElementById('medDate').value;
+    const times = Array.from(document.querySelectorAll('.med-time-input'))
+      .map(i => i.value.trim())
+      .filter(Boolean);
+
+    if (!dateStr || times.length === 0) {
+      alert('Por favor, informe a data e pelo menos um horário.');
+      return;
+    }
+
+    if (!rawName && !currentImageBase64) {
+      alert('Tire a foto da caixa ou escreva o nome do remédio.');
+      return;
+    }
+
+    const name = rawName || 'Remédio sem nome (foto)';
+    const dose = rawDose || 'Definir como tomar';
+    const uniqueTimes = Array.from(new Set(times));
+
+    let records = loadRecords();
+
+    if (editingRecordId) {
+      const target = records.find(r => r.id === editingRecordId);
+      if (!target) return;
+
+      const scope = document.querySelector('input[name="editScope"]:checked')?.value || 'single';
+      const oldNameLower = target.name.trim().toLowerCase();
+      const oldDate = target.date;
+      const groupId = target.groupId || ('grp-' + Date.now());
+
+      const applyTimesToDate = (allList, targetDateISO, timesList) => {
+        const existingForDay = allList.filter(
+          r => r.date === targetDateISO && r.name.trim().toLowerCase() === oldNameLower
+        );
+        const keepStatusMap = {};
+        existingForDay.forEach(r => {
+          keepStatusMap[r.time] = { status: r.status, reason: r.reason };
+        });
+
+        const remaining = allList.filter(
+          r => !(r.date === targetDateISO && r.name.trim().toLowerCase() === oldNameLower)
+        );
+
+        timesList.forEach((tVal, idx) => {
+          const prevSt = keepStatusMap[tVal] || { status: 'pending', reason: '' };
+          remaining.push({
+            id: (idx === 0 && targetDateISO === oldDate)
+              ? target.id
+              : (Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6)),
+            groupId: timesList.length > 1 || target.groupId ? groupId : '',
+            name,
+            dose,
+            date: targetDateISO,
+            time: tVal,
+            photo: currentImageBase64,
+            status: prevSt.status,
+            reason: prevSt.reason
+          });
+        });
+
+        return remaining;
+      };
+
+      if (scope === 'series' && target.groupId) {
+        const baseDateObj = new Date(...oldDate.split('-').map((n, idx) => idx === 1 ? Number(n) - 1 : Number(n)));
+        const newBaseDateObj = new Date(...dateStr.split('-').map((n, idx) => idx === 1 ? Number(n) - 1 : Number(n)));
+        const diffDays = Math.round((newBaseDateObj - baseDateObj) / 86400000);
+
+        const seriesDates = Array.from(new Set(
+          records
+            .filter(r => r.groupId === target.groupId && r.date >= oldDate)
+            .map(r => r.date)
+        )).sort();
+
+        seriesDates.forEach(dISO => {
+          const curObj = new Date(...dISO.split('-').map((n, idx) => idx === 1 ? Number(n) - 1 : Number(n)));
+          curObj.setDate(curObj.getDate() + diffDays);
+          const shiftedISO = getLocalISODate(curObj);
+          records = applyTimesToDate(records, dISO, uniqueTimes);
+          if (shiftedISO !== dISO) {
+            records.forEach(r => {
+              if (r.date === dISO && r.name.trim().toLowerCase() === name.trim().toLowerCase()) {
+                r.date = shiftedISO;
+              }
+            });
+          }
+        });
+      } else {
+        records = applyTimesToDate(records, oldDate, uniqueTimes);
+        if (dateStr !== oldDate) {
+          records.forEach(r => {
+            if (r.date === oldDate && r.name.trim().toLowerCase() === name.trim().toLowerCase()) {
+              r.date = dateStr;
+            }
+          });
+        }
+      }
+
+      saveRecords(records);
+      closeFormModal();
+      renderView();
+      return;
+    }
+
+    const repeatDays = parseInt(document.getElementById('medRepeat').value, 10);
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const groupId = (repeatDays > 1 || uniqueTimes.length > 1) ? 'grp-' + Date.now() : '';
+
+    for (let i = 0; i < repeatDays; i++) {
+      const dateObj = new Date(year, month - 1, day + i);
+      const dateISO = getLocalISODate(dateObj);
+
+      uniqueTimes.forEach((timeVal, tIdx) => {
+        records.push({
+          id: Date.now() + '-' + i + '-' + tIdx + '-' + Math.random().toString(36).slice(2, 6),
+          groupId,
+          name,
+          dose,
+          date: dateISO,
+          time: timeVal,
+          photo: currentImageBase64,
+          status: 'pending',
+          reason: ''
+        });
+      });
+    }
+
+    saveRecords(records);
+    closeFormModal();
+    renderView();
+  }
+
+  function openZoomModal(id) {
+    const item = loadRecords().find(r => r.id === id);
+    if (!item) return;
+
+    zoomRecordId = id;
+    const imgEl = document.getElementById('zoomImage');
+    const noPhotoEl = document.getElementById('zoomNoPhoto');
+
+    if (item.photo) {
+      imgEl.src = item.photo;
+      imgEl.style.display = 'block';
+      noPhotoEl.style.display = 'none';
+    } else {
+      imgEl.src = '';
+      imgEl.style.display = 'none';
+      noPhotoEl.style.display = 'block';
+    }
+
+    document.getElementById('zoomTitle').textContent = item.name;
+    document.getElementById('zoomSubtitle').textContent = `${item.dose} • ${formatDateBR(item.date)} às ${item.time}`;
+    document.getElementById('zoomModal').classList.add('open');
+  }
+
+  function closeZoomModal() {
+    zoomRecordId = null;
+    document.getElementById('zoomModal').classList.remove('open');
+  }
+
+  function closeZoomOnBackdrop(e) {
+    if (e.target.id === 'zoomModal') closeZoomModal();
+  }
+
+  function editFromZoom() {
+    const id = zoomRecordId;
+    closeZoomModal();
+    if (id) openFormModal(id);
+  }
+
+  function markTaken(id) {
+    const records = loadRecords();
+    const item = records.find(r => r.id === id);
+    if (item) {
+      item.status = 'taken';
+      item.reason = '';
+      saveRecords(records);
+      renderView();
+    }
+  }
+
+  function openMissedModal(id) {
+    activeMissedId = id;
+    document.getElementById('customReason').value = '';
+    document.querySelectorAll('.reason-chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('missedModal').classList.add('open');
+  }
+
+  function closeMissedModal() {
+    activeMissedId = null;
+    document.getElementById('missedModal').classList.remove('open');
+  }
+
+  function selectReason(btn, text) {
+    document.querySelectorAll('.reason-chip').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('customReason').value = text;
+  }
+
+  function confirmMissed() {
+    if (!activeMissedId) return;
+    const reason = document.getElementById('customReason').value.trim() || 'Motivo não informado';
+    const records = loadRecords();
+    const item = records.find(r => r.id === activeMissedId);
+    if (item) {
+      item.status = 'missed';
+      item.reason = reason;
+      saveRecords(records);
+    }
+    closeMissedModal();
+    renderView();
+  }
+
+  function resetStatus(id) {
+    const records = loadRecords();
+    const item = records.find(r => r.id === id);
+    if (item) {
+      item.status = 'pending';
+      item.reason = '';
+      saveRecords(records);
+      renderView();
+    }
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Deseja apagar este horário de remédio?')) return;
+    const records = loadRecords().filter(r => r.id !== id);
+    saveRecords(records);
+    renderView();
+  }
+
+  function buildDailyFrequencyMap(allRecords) {
+    const counts = {};
+    allRecords.forEach(r => {
+      const key = `${r.date}__${r.name.trim().toLowerCase()}`;
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function getFilteredRecords() {
+    const allRecords = loadRecords();
+    const todayStr = getLocalISODate(new Date());
+    const agendaDateStr = document.getElementById('filterDate').value || todayStr;
+
+    if (currentMode === 'upcoming') {
+      // Próximos pendentes a partir de hoje, sempre em ordem de data e hora
+      return allRecords
+        .filter(rec => rec.status === 'pending' && rec.date >= todayStr)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    }
+
+    if (currentMode === 'taken') {
+      // Já tomados, do mais recente para o mais antigo
+      return allRecords
+        .filter(rec => rec.status === 'taken')
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    }
+
+    // Agenda: todos os registros da data escolhida (passada, hoje ou futura), por hora
+    return allRecords
+      .filter(rec => rec.date === agendaDateStr)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  function getEmptyText() {
+    if (currentMode === 'upcoming') return 'Nenhum próximo remédio pendente.';
+    if (currentMode === 'taken') return 'Nenhum remédio marcado como tomado ainda.';
+    return 'Nenhum remédio cadastrado nesta data.';
+  }
+
+  function renderView() {
+    const allRecords = loadRecords();
+    const freqMap = buildDailyFrequencyMap(allRecords);
+    const filtered = getFilteredRecords();
+    const listEl = document.getElementById('medCardsList');
+    const emptyMsg = document.getElementById('emptyMessage');
+    listEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      emptyMsg.textContent = getEmptyText();
+      emptyMsg.style.display = 'block';
+      return;
+    }
+    emptyMsg.style.display = 'none';
+
+    filtered.forEach((item, index) => {
+      const card = document.createElement('div');
+      const isNextHighlight = currentMode === 'upcoming' && index === 0;
+      card.className = `med-card${isNextHighlight ? ' next-up' : ''}`;
+
+      const freqKey = `${item.date}__${item.name.trim().toLowerCase()}`;
+      const timesPerDay = freqMap[freqKey] || 1;
+      const freqLabel = timesPerDay === 1 ? '1x ao dia' : `${timesPerDay}x ao dia`;
+
+      const photoBtnHTML = item.photo
+        ? `<button type="button" class="med-photo-btn" onclick="openZoomModal('${item.id}')" title="Ampliar foto">
+             <img src="${item.photo}" alt="${escapeHTML(item.name)}">
+             <span class="zoom-tag">🔍 Ampliar</span>
+           </button>`
+        : `<button type="button" class="med-photo-btn" onclick="openFormModal('${item.id}')" title="Adicionar foto">
+             <span class="no-photo-icon">💊</span>
+             <span class="no-photo-label">+ Foto</span>
+           </button>`;
+
+      let footerHTML = '';
+      if (item.status === 'pending') {
+        footerHTML = `
+          <div class="action-btns">
+            <button type="button" class="btn-ok" onclick="markTaken('${item.id}')">✅ TOMEI</button>
+            <button type="button" class="btn-no" onclick="openMissedModal('${item.id}')">❌ NÃO TOMEI</button>
+          </div>
+        `;
+      } else if (item.status === 'taken') {
+        footerHTML = `
+          <div class="status-box">
+            <span class="status-pill status-taken">✅ TOMADO</span>
+            <button type="button" class="btn-small-link" onclick="resetStatus('${item.id}')">Desfazer</button>
+          </div>
+        `;
+      } else if (item.status === 'missed') {
+        footerHTML = `
+          <div class="status-box">
+            <span class="status-pill status-missed">❌ NÃO TOMOU</span>
+            <button type="button" class="btn-small-link" onclick="resetStatus('${item.id}')">Corrigir</button>
+            <span class="reason-text">Motivo: ${escapeHTML(item.reason)}</span>
+          </div>
+        `;
+      }
+
+      const nextBadgeHTML = isNextHighlight ? `<span class="now-tag">PRÓXIMO</span>` : '';
+
+      card.innerHTML = `
+        <div class="med-card-top">
+          ${photoBtnHTML}
+          <div class="med-info">
+            <div class="med-meta-row">
+              ${nextBadgeHTML}
+              <span class="time-badge">⏰ ${escapeHTML(item.time)}</span>
+              <span class="date-tag">📅 ${formatDateBR(item.date)}</span>
+              <span class="freq-badge">🔁 ${freqLabel}</span>
+            </div>
+            <span class="med-name">${escapeHTML(item.name)}</span>
+            <span class="med-dose">${escapeHTML(item.dose)}</span>
+          </div>
+        </div>
+        <div class="med-card-footer">
+          ${footerHTML}
+          <div class="secondary-actions">
+            <button type="button" class="btn-link-action" onclick="openFormModal('${item.id}')">✏️ Editar</button>
+            <button type="button" class="btn-link-action danger" onclick="deleteRecord('${item.id}')">🗑️ Apagar</button>
+          </div>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function exportHTMLTable() {
+    const filtered = getFilteredRecords();
+    if (filtered.length === 0) {
+      alert('Não há dados nesta visualização para exportar.');
+      return;
+    }
+
+    const allRecords = loadRecords();
+    const freqMap = buildDailyFrequencyMap(allRecords);
+
+    const statusMap = {
+      pending: 'Pendente',
+      taken: 'Tomado',
+      missed: 'Não tomou'
+    };
+
+    const rowsHTML = filtered.map(r => {
+      const freqKey = `${r.date}__${r.name.trim().toLowerCase()}`;
+      const timesPerDay = freqMap[freqKey] || 1;
+      const imgCell = r.photo
+        ? `<img src="${r.photo}" width="72" height="72" style="width:72px;height:72px;object-fit:cover;border-radius:8px;" alt="Foto do remédio" />`
+        : `Sem foto`;
+      return `
+        <tr>
+          <td style="text-align:center;vertical-align:middle;">${imgCell}</td>
+          <td style="vertical-align:middle;">${formatDateBR(r.date)}</td>
+          <td style="vertical-align:middle;">${escapeHTML(r.time)}</td>
+          <td style="vertical-align:middle;"><strong>${escapeHTML(r.name)}</strong></td>
+          <td style="vertical-align:middle;">${escapeHTML(r.dose)}</td>
+          <td style="vertical-align:middle;">${timesPerDay}x ao dia</td>
+          <td style="vertical-align:middle;">${statusMap[r.status]}</td>
+          <td style="vertical-align:middle;">${escapeHTML(r.reason || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Remédios</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; color: #111827; background: #f9fafb; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #1d4ed8; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>💊 Controle de Remédios (Português - Brasil)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Foto</th>
+        <th>Data</th>
+        <th>Hora</th>
+        <th>Remédio</th>
+        <th>Dose</th>
+        <th>Vezes ao Dia</th>
+        <th>Situação</th>
+        <th>Motivo</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHTML}
+    </tbody>
+  </table>
+</body>
+</html>`;
+
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `remedios_pt_br_${currentMode}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportXLSX() {
+    const filtered = getFilteredRecords();
+    if (filtered.length === 0) {
+      alert('Não há dados nesta visualização para exportar.');
+      return;
+    }
+
+    const allRecords = loadRecords();
+    const freqMap = buildDailyFrequencyMap(allRecords);
+
+    const statusMap = {
+      pending: 'Pendente',
+      taken: 'Tomado',
+      missed: 'Não tomou'
+    };
+
+    const rows = [
+      ['Data', 'Hora', 'Remédio', 'Dose', 'Vezes ao Dia', 'Situação', 'Motivo', 'Foto Salva'],
+      ...filtered.map(r => {
+        const freqKey = `${r.date}__${r.name.trim().toLowerCase()}`;
+        const timesPerDay = freqMap[freqKey] || 1;
+        return [
+          formatDateBR(r.date),
+          r.time,
+          r.name,
+          r.dose,
+          `${timesPerDay}x ao dia`,
+          statusMap[r.status],
+          r.reason || '-',
+          r.photo ? 'Sim' : 'Não'
+        ];
+      })
+    ];
+
+    const colLetter = (idx) => {
+      let s = '';
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    };
+
+    const xmlEscape = (v) => String(v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const sheetRowsXML = rows.map((row, rIdx) => {
+      const cells = row.map((val, cIdx) => {
+        const ref = `${colLetter(cIdx)}${rIdx + 1}`;
+        const styleAttr = rIdx === 0 ? ' s="1"' : '';
+        return `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${xmlEscape(val)}</t></is></c>`;
+      }).join('');
+      return `<row r="${rIdx + 1}">${cells}</row>`;
+    }).join('');
+
+    const files = [
+      {
+        name: '[Content_Types].xml',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`
+      },
+      {
+        name: '_rels/.rels',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+      },
+      {
+        name: 'xl/workbook.xml',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Remedios" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+      },
+      {
+        name: 'xl/styles.xml',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1D4ED8"/></patternFill></fill>
+  </fills>
+  <borders count="1">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="2">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  </cellXfs>
+</styleSheet>`
+      },
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="14" customWidth="1"/>
+    <col min="2" max="2" width="10" customWidth="1"/>
+    <col min="3" max="3" width="28" customWidth="1"/>
+    <col min="4" max="4" width="22" customWidth="1"/>
+    <col min="5" max="5" width="15" customWidth="1"/>
+    <col min="6" max="6" width="14" customWidth="1"/>
+    <col min="7" max="7" width="26" customWidth="1"/>
+    <col min="8" max="8" width="12" customWidth="1"/>
+  </cols>
+  <sheetData>
+    ${sheetRowsXML}
+  </sheetData>
+</worksheet>`
+      }
+    ];
+
+    const zipBytes = buildStoreZip(files);
+    const blob = new Blob([zipBytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `remedios_pt_br_${currentMode}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function buildStoreZip(files) {
+    const encoder = new TextEncoder();
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    const crc32 = (u8) => {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) crc = crcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    };
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach(file => {
+      const nameBytes = encoder.encode(file.name);
+      const dataBytes = encoder.encode(file.content);
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const localHeader = new ArrayBuffer(30);
+      const lView = new DataView(localHeader);
+      lView.setUint32(0, 0x04034b50, true);
+      lView.setUint16(4, 20, true);
+      lView.setUint16(6, 0x0800, true);
+      lView.setUint16(8, 0, true);
+      lView.setUint16(10, 0, true);
+      lView.setUint16(12, 0, true);
+      lView.setUint32(14, crc, true);
+      lView.setUint32(18, size, true);
+      lView.setUint32(22, size, true);
+      lView.setUint16(26, nameBytes.length, true);
+      lView.setUint16(28, 0, true);
+
+      localParts.push(new Uint8Array(localHeader), nameBytes, dataBytes);
+
+      const centralHeader = new ArrayBuffer(46);
+      const cView = new DataView(centralHeader);
+      cView.setUint32(0, 0x02014b50, true);
+      cView.setUint16(4, 20, true);
+      cView.setUint16(6, 20, true);
+      cView.setUint16(8, 0x0800, true);
+      cView.setUint16(10, 0, true);
+      cView.setUint16(12, 0, true);
+      cView.setUint16(14, 0, true);
+      cView.setUint32(16, crc, true);
+      cView.setUint32(20, size, true);
+      cView.setUint32(24, size, true);
+      cView.setUint16(28, nameBytes.length, true);
+      cView.setUint16(30, 0, true);
+      cView.setUint16(32, 0, true);
+      cView.setUint16(34, 0, true);
+      cView.setUint16(36, 0, true);
+      cView.setUint32(38, 0, true);
+      cView.setUint32(42, offset, true);
+
+      centralParts.push(new Uint8Array(centralHeader), nameBytes);
+      offset += 30 + nameBytes.length + size;
+    });
+
+    const centralStart = offset;
+    let centralSize = 0;
+    centralParts.forEach(p => centralSize += p.length);
+
+    const eocd = new ArrayBuffer(22);
+    const eView = new DataView(eocd);
+    eView.setUint32(0, 0x06054b50, true);
+    eView.setUint16(4, 0, true);
+    eView.setUint16(6, 0, true);
+    eView.setUint16(8, files.length, true);
+    eView.setUint16(10, files.length, true);
+    eView.setUint32(12, centralSize, true);
+    eView.setUint32(16, centralStart, true);
+    eView.setUint16(20, 0, true);
+
+    const totalLen = centralStart + centralSize + 22;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    [...localParts, ...centralParts, new Uint8Array(eocd)].forEach(part => {
+      out.set(part, pos);
+      pos += part.length;
+    });
+    return out;
+  }
+</script>
+
+</body>
+</html>
